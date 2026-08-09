@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SHAMAY.AI · Phase 4 – Factors & Calculation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: #f0f5fe;
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .app-container {
+      max-width: 1360px;
+      width: 100%;
+      background: #ffffff;
+      border-radius: 40px;
+      box-shadow: 0 25px 60px -12px rgba(0, 42, 92, 0.20);
+      overflow: hidden;
+      animation: fadeSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeSlideUp {
+      0% { opacity: 0; transform: translateY(24px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* top bar */
+    .top-bar {
+      padding: 20px 32px 12px 32px;
+      border-bottom: 1px solid #e9eff8;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffffff;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand i {
+      font-size: 28px;
+      color: #1a5fb4;
+      background: #e2edff;
+      padding: 8px;
+      border-radius: 14px;
+    }
+    .brand span {
+      font-weight: 700;
+      font-size: 20px;
+      color: #0b2b4a;
+      letter-spacing: -0.3px;
+    }
+    .brand small {
+      font-weight: 400;
+      font-size: 12px;
+      color: #5b7a9a;
+      margin-left: 6px;
+    }
+    .progress-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .step-dot {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #7a93b0;
+    }
+    .step-dot .circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 40px;
+      background: #e9eff8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: #2e4b6b;
+      transition: 0.2s;
+    }
+    .step-dot.active .circle {
+      background: #1a5fb4;
+      color: white;
+      box-shadow: 0 4px 10px rgba(26, 95, 180, 0.25);
+    }
+    .step-dot.completed .circle {
+      background: #1a5fb4;
+      color: white;
+    }
+    .step-dot .label { display: none; }
+    @media (min-width: 700px) { .step-dot .label { display: inline; } }
+    .breadcrumb-arrow { color: #cbdae9; font-size: 14px; }
+
+    /* main layout */
+    .content {
+      padding: 24px 32px 32px 32px;
+      background: #fafcff;
+    }
+
+    .section-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #0b2b4a;
+      letter-spacing: -0.4px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+    .section-title i { color: #1a5fb4; }
+    .section-sub {
+      font-size: 14px;
+      color: #5b7a9a;
+      margin-bottom: 20px;
+    }
+
+    /* Factors grid */
+    .factors-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    @media (max-width: 700px) { .factors-grid { grid-template-columns: 1fr; } }
+
+    .factor-card {
+      background: #ffffff;
+      border-radius: 20px;
+      border: 1px solid #e9eff8;
+      padding: 16px 18px;
+      transition: 0.2s;
+    }
+    .factor-card:hover { border-color: #cbdae9; }
+    .factor-card .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .factor-card .card-header h4 {
+      font-size: 15px;
+      font-weight: 600;
+      color: #0f3452;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .factor-card .card-header h4 i { color: #1a5fb4; }
+    .factor-card .auto-text {
+      font-size: 14px;
+      color: #1f3f5c;
+      line-height: 1.5;
+      padding: 6px 0 2px 0;
+      border-left: 3px solid #1a5fb4;
+      padding-left: 12px;
+      background: #f8fbff;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 8px;
+    }
+    .factor-card .manual-add {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .factor-card .manual-add input {
+      flex: 1;
+      border: 1px dashed #cbdae9;
+      border-radius: 40px;
+      padding: 6px 14px;
+      font-size: 13px;
+      background: #fafcff;
+      transition: 0.15s;
+    }
+    .factor-card .manual-add input:focus {
+      outline: none;
+      border-color: #1a5fb4;
+      background: #ffffff;
+    }
+    .factor-card .manual-add .btn-add {
+      background: #e9eff8;
+      border: none;
+      border-radius: 40px;
+      padding: 6px 16px;
+      font-weight: 600;
+      font-size: 13px;
+      color: #1f3f5c;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .factor-card .manual-add .btn-add:hover { background: #dce8f5; }
+    .factor-card .manual-list {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .factor-card .manual-list .item {
+      font-size: 13px;
+      color: #0b2b4a;
+      background: #f2f8ff;
+      padding: 4px 12px 4px 16px;
+      border-radius: 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid #dce8f5;
+    }
+    .factor-card .manual-list .item i {
+      color: #7a93b0;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    /* Comparison table */
+    .comparison-section {
+      background: #ffffff;
+      border-radius: 20px;
+      border: 1px solid #e9eff8;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+    .comparison-section .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .comparison-section .header h4 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #0b2b4a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .comparison-section .header .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .comparison-section .header .actions .btn-sm {
+      background: #e9eff8;
+      border: none;
+      padding: 4px 16px;
+      border-radius: 40px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #1f3f5c;
+      cursor: pointer;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .comparison-section .header .actions .btn-sm:hover { background: #dce8f5; }
+    .comparison-section .header .actions .btn-sm.primary { background: #1a5fb4; color: white; }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table.comparison {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    table.comparison th {
+      text-align: left;
+      padding: 10px 8px;
+      background: #f2f8ff;
+      color: #0f3452;
+      font-weight: 600;
+      border-bottom: 2px solid #dce8f5;
+    }
+    table.comparison td {
+      padding: 8px 8px;
+      border-bottom: 1px solid #e9eff8;
+      color: #1f3f5c;
+    }
+    table.comparison .include-cell {
+      text-align: center;
+    }
+    table.comparison .include-cell input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #1a5fb4;
+      cursor: pointer;
+    }
+    table.comparison .price-per-sqm {
+      font-weight: 600;
+      color: #0b2b4a;
+    }
+
+    /* stats panel */
+    .stats-panel {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px 32px;
+      background: #f2f8ff;
+      border-radius: 16px;
+      padding: 12px 20px;
+      margin-top: 12px;
+      align-items: center;
+    }
+    .stats-panel .stat {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+    .stats-panel .stat .label {
+      font-size: 13px;
+      color: #5b7a9a;
+      font-weight: 500;
+    }
+    .stats-panel .stat .value {
+      font-size: 16px;
+      font-weight: 700;
+      color: #0b2b4a;
+    }
+    .stats-panel .stat .value.highlight {
+      color: #1a5fb4;
+    }
+    .stats-panel .warning {
+      font-size: 13px;
+      color: #b96f0b;
+      background: #fff9c4;
+      padding: 2px 14px;
+      border-radius: 40px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Calculation table */
+    .calc-section {
+      background: #ffffff;
+      border-radius: 20px;
+      border: 1px solid #e9eff8;
+      padding: 18px 20px;
+      margin-top: 8px;
+    }
+    .calc-section .calc-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1.2fr 1.2fr 1.4fr;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #e9eff8;
+    }
+    .calc-section .calc-row.header {
+      font-weight: 600;
+      color: #0f3452;
+      border-bottom: 2px solid #dce8f5;
+      padding-bottom: 10px;
+    }
+    .calc-section .calc-row .input-cell input {
+      width: 100%;
+      border: 1px solid #dce8f5;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 14px;
+      background: #fafcff;
+      transition: 0.15s;
+    }
+    .calc-section .calc-row .input-cell input:focus {
+      outline: none;
+      border-color: #1a5fb4;
+      background: #ffffff;
+    }
+    .calc-section .calc-row .value-cell {
+      font-weight: 600;
+      color: #0b2b4a;
+      text-align: right;
+    }
+    .calc-section .calc-row .value-cell.rounded {
+      color: #1a5fb4;
+      font-size: 16px;
+    }
+
+    .action-bar {
+      margin-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      border-top: 1px solid #e9eff8;
+      padding-top: 18px;
+    }
+    .btn {
+      background: #e9eff8;
+      border: none;
+      padding: 10px 28px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 15px;
+      color: #1f3f5c;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: #1a5fb4;
+      color: white;
+      box-shadow: 0 6px 14px rgba(26, 95, 180, 0.25);
+    }
+    .btn-primary:hover { background: #134a8f; transform: scale(1.01); }
+    .btn-primary:disabled { opacity: 0.5; pointer-events: none; }
+    .btn-outline { background: transparent; border: 1.5px solid #cbdae9; }
+    .btn-outline:hover { background: #f2f8ff; border-color: #1a5fb4; }
+
+    .auto-save {
+      font-size: 13px;
+      color: #5b7a9a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .auto-save i { color: #25a56a; }
+
+    .inline-hint {
+      font-size: 12px;
+      color: #5b7a9a;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-top: 6px;
+    }
+    .inline-hint i { color: #1a5fb4; }
+
+    .trust-badge {
+      background: #eaf3fe;
+      border-radius: 40px;
+      padding: 6px 16px 6px 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #1a5fb4;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="brand">
+      <i class="fas fa-cubes"></i>
+      <span>SHAMAY<span style="font-weight:300;">.AI</span></span>
+      <small>· valuation studio</small>
+    </div>
+    <div class="progress-breadcrumb">
+      <div class="step-dot completed"><span class="circle"><i class="fas fa-check" style="font-size:12px;"></i></span><span class="label">Property</span></div>
+      <span class="breadcrumb-arrow"><i class="fas fa-chevron-right"></i></span>
+      <div class="step-dot completed"><span class="circle"><i class="fas fa-check" style="font-size:12px;"></i></span><span class="label">Docs</span></div>
+      <span class="breadcrumb-arrow"><i class="fas fa-chevron-right"></i></span>
+      <div class="step-dot completed"><span class="circle"><i class="fas fa-check" style="font-size:12px;"></i></span><span class="label">Verify</span></div>
+      <span class="breadcrumb-arrow"><i class="fas fa-chevron-right"></i></span>
+      <div class="step-dot active"><span class="circle">4</span><span class="label">Factors</span></div>
+      <span class="breadcrumb-arrow"><i class="fas fa-chevron-right"></i></span>
+      <div class="step-dot"><span class="circle">5</span><span class="label">Export</span></div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- Factors -->
+    <div class="section-title"><i class="fas fa-list-check"></i> Factors & Considerations</div>
+    <div class="section-sub">Automated considerations + add custom insights for each section</div>
+
+    <div class="factors-grid">
+      <!-- Environment -->
+      <div class="factor-card">
+        <div class="card-header"><h4><i class="fas fa-tree"></i> Environment & property</h4></div>
+        <div class="auto-text">📍 HaRav Kook 12, Shaarei Hesed, Jerusalem · sub-parcel 11 · 4-room apartment, 6th floor · 88.72 sq.m</div>
+        <div class="manual-add">
+          <input type="text" placeholder="Add consideration...">
+          <button class="btn-add"><i class="fas fa-plus"></i> Add</button>
+        </div>
+        <div class="manual-list">
+          <div class="item">Close to public transport and schools <i class="fas fa-times"></i></div>
+        </div>
+      </div>
+      <!-- Rights -->
+      <div class="factor-card">
+        <div class="card-header"><h4><i class="fas fa-gavel"></i> Rights status</h4></div>
+        <div class="auto-text">Private ownership · apartment identified as sub-parcel 11 · includes parking and balcony</div>
+        <div class="manual-add">
+          <input type="text" placeholder="Add consideration...">
+          <button class="btn-add"><i class="fas fa-plus"></i> Add</button>
+        </div>
+        <div class="manual-list">
+          <div class="item">No liens or encumbrances registered <i class="fas fa-times"></i></div>
+        </div>
+      </div>
+      <!-- Planning -->
+      <div class="factor-card">
+        <div class="card-header"><h4><i class="fas fa-drafting-compass"></i> Planning & licensing</h4></div>
+        <div class="auto-text">Permit #322/97 from 07.10.1997 · building rights per city plan · 5 floors + pilotis</div>
+        <div class="manual-add">
+          <input type="text" placeholder="Add consideration...">
+          <button class="btn-add"><i class="fas fa-plus"></i> Add</button>
+        </div>
+        <div class="manual-list">
+          <div class="item">Certificate of completion matches latest permit <i class="fas fa-times"></i></div>
+        </div>
+      </div>
+      <!-- Value -->
+      <div class="factor-card">
+        <div class="card-header"><h4><i class="fas fa-coins"></i> Value estimation</h4></div>
+        <div class="auto-text">Comparison approach · adjustments for floor, views · prices include VAT</div>
+        <div class="manual-add">
+          <input type="text" placeholder="Add consideration...">
+          <button class="btn-add"><i class="fas fa-plus"></i> Add</button>
+        </div>
+        <div class="manual-list">
+          <div class="item">Market trend: stable prices in neighborhood <i class="fas fa-times"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comparison data -->
+    <div class="comparison-section">
+      <div class="header">
+        <h4><i class="fas fa-table"></i> Comparison data <span style="font-weight:400; font-size:14px; color:#5b7a9a;">· 6 transactions</span></h4>
+        <div class="actions">
+          <button class="btn-sm"><i class="fas fa-upload"></i> Upload CSV</button>
+          <button class="btn-sm"><i class="fas fa-download"></i> Template</button>
+          <button class="btn-sm primary"><i class="fas fa-plus"></i> Add row</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="comparison">
+          <thead>
+            <tr>
+              <th style="width:40px;">Include</th>
+              <th>Date</th>
+              <th>Address</th>
+              <th>Block</th>
+              <th>Rooms</th>
+              <th>Floor</th>
+              <th>Area (sq.m)</th>
+              <th>Year</th>
+              <th>Price (₪)</th>
+              <th>₪/sq.m</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="include-cell"><input type="checkbox" checked></td>
+              <td>12.03.2026</td>
+              <td>Ben Yehuda 8</td>
+              <td>6434</td>
+              <td>4</td>
+              <td>5</td>
+              <td>92</td>
+              <td>1998</td>
+              <td>2,850,000</td>
+              <td class="price-per-sqm">30,978</td>
+            </tr>
+            <tr>
+              <td class="include-cell"><input type="checkbox" checked></td>
+              <td>22.02.2026</td>
+              <td>King George 45</td>
+              <td>6434</td>
+              <td>4.5</td>
+              <td>3</td>
+              <td>95</td>
+              <td>2000</td>
+              <td>2,920,000</td>
+              <td class="price-per-sqm">30,737</td>
+            </tr>
+            <tr>
+              <td class="include-cell"><input type="checkbox" checked></td>
+              <td>05.01.2026</td>
+              <td>Agripas 12</td>
+              <td>6434</td>
+              <td>4</td>
+              <td>6</td>
+              <td>87</td>
+              <td>1996</td>
+              <td>2,680,000</td>
+              <td class="price-per-sqm">30,805</td>
+            </tr>
+            <tr>
+              <td class="include-cell"><input type="checkbox" checked></td>
+              <td>18.11.2025</td>
+              <td>HaRav Kook 10</td>
+              <td>6434</td>
+              <td>4</td>
+              <td>4</td>
+              <td>90</td>
+              <td>1997</td>
+              <td>2,750,000</td>
+              <td class="price-per-sqm">30,556</td>
+            </tr>
+            <tr>
+              <td class="include-cell"><input type="checkbox" checked></td>
+              <td>09.09.2025</td>
+              <td>Strauss 22</td>
+              <td>6435</td>
+              <td>3.5</td>
+              <td>2</td>
+              <td>78</td>
+              <td>2002</td>
+              <td>2,400,000</td>
+              <td class="price-per-sqm">30,769</td>
+            </tr>
+            <tr>
+              <td class="include-cell"><input type="checkbox"></td>
+              <td>02.06.2025</td>
+              <td>Jaffa 3</td>
+              <td>6435</td>
+              <td>3</td>
+              <td>1</td>
+              <td>72</td>
+              <td>1999</td>
+              <td>2,100,000</td>
+              <td class="price-per-sqm">29,167</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="stats-panel">
+        <div class="stat"><span class="label">Included:</span><span class="value">5</span></div>
+        <div class="stat"><span class="label">Average:</span><span class="value highlight">₪30,769</span></div>
+        <div class="stat"><span class="label">Median:</span><span class="value">₪30,769</span></div>
+        <div class="stat"><span class="label">Std Dev:</span><span class="value">₪2,100</span></div>
+        <div class="stat"><span class="label">Min/Max:</span><span class="value">₪30,556 – ₪30,978</span></div>
+        <div class="warning"><i class="fas fa-triangle-exclamation"></i> 1 transaction excluded</div>
+      </div>
+      <div class="inline-hint"><i class="fas fa-check-circle"></i> Click checkbox to include/exclude · statistics update in real-time</div>
+    </div>
+
+    <!-- Calculation -->
+    <div class="calc-section">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom:6px;">
+        <h4 style="font-size:16px; font-weight:600; color:#0b2b4a; display:flex; align-items:center; gap:8px;">
+          <i class="fas fa-calculator" style="color:#1a5fb4;"></i> Property value calculation
+        </h4>
+        <span style="font-size:13px; color:#5b7a9a;"><i class="fas fa-sync-alt"></i> auto-populated from comparison</span>
+      </div>
+      <div style="font-size:14px; color:#1f3f5c; background:#f2f8ff; padding:8px 16px; border-radius:40px; margin-bottom:14px; display:inline-block;">
+        <i class="fas fa-arrow-right" style="color:#1a5fb4;"></i> Equivalent built sq.m value: <strong>₪30,769</strong>
+      </div>
+
+      <div class="calc-row header">
+        <span>Property description</span>
+        <span>Apartment area (sq.m)</span>
+        <span>Balcony area (sq.m)</span>
+        <span>Equiv. area (sq.m)</span>
+        <span>Value per sq.m (₪)</span>
+        <span style="text-align:right;">Rounded value (₪)</span>
+      </div>
+      <div class="calc-row">
+        <span>Apartment on 6th floor, 4 rooms</span>
+        <div class="input-cell"><input type="number" value="88.72" step="0.01" id="apartmentArea"></div>
+        <div class="input-cell"><input type="number" value="6.3" step="0.1" id="balconyArea"></div>
+        <div class="value-cell" id="equivArea">91.87</div>
+        <div class="value-cell" id="valuePerSqm">30,769</div>
+        <div class="value-cell rounded" id="roundedValue">₪2,827,000</div>
+      </div>
+      <div class="inline-hint" style="margin-top:8px;"><i class="fas fa-pencil"></i> Edit area or balcony — table recalculates immediately</div>
+    </div>
+
+    <!-- Action bar -->
+    <div class="action-bar">
+      <div class="auto-save"><i class="fas fa-circle-check"></i> auto‑saved · all factors & calculations</div>
+      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <button class="btn btn-outline"><i class="fas fa-undo-alt"></i> Reset</button>
+        <a href="./phase5.html">
+            <button class="btn btn-primary" id="continueBtn"><i class="fas fa-arrow-right"></i> Continue →</button>
+        </a>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const continueBtn = document.getElementById('continueBtnnn');
+    const areaInput = document.getElementById('apartmentArea');
+    const balconyInput = document.getElementById('balconyArea');
+    const equivAreaSpan = document.getElementById('equivArea');
+    const valuePerSqmSpan = document.getElementById('valuePerSqm');
+    const roundedSpan = document.getElementById('roundedValue');
+
+    // Base value per sq.m from comparison (avg)
+    const BASE_VALUE = 30769;
+
+    function recalc() {
+      const area = parseFloat(areaInput.value) || 0;
+      const balcony = parseFloat(balconyInput.value) || 0;
+      const equiv = area + (balcony * 0.5);
+      equivAreaSpan.textContent = equiv.toFixed(2);
+      const rawValue = equiv * BASE_VALUE;
+      const rounded = Math.ceil(rawValue / 1000) * 1000;
+      roundedSpan.textContent = '₪' + rounded.toLocaleString();
+    }
+
+    areaInput.addEventListener('input', recalc);
+    balconyInput.addEventListener('input', recalc);
+
+    // Simulate checkbox toggles updating stats
+    document.querySelectorAll('.comparison .include-cell input[type="checkbox"]').forEach(cb => {
+      cb.addEventListener('change', function() {
+        // update included count
+        const checked = document.querySelectorAll('.comparison .include-cell input:checked').length;
+        const statValue = document.querySelector('.stats-panel .stat .value');
+        if (statValue) {
+          // update included count (first stat)
+          const firstStat = document.querySelector('.stats-panel .stat .value');
+          if (firstStat) firstStat.textContent = checked;
+        }
+        // update warning if less than 3
+        const warning = document.querySelector('.stats-panel .warning');
+        if (checked < 3) {
+          warning.style.display = 'inline-flex';
+          warning.innerHTML = '<i class="fas fa-triangle-exclamation"></i> Select at least 3 transactions';
+        } else {
+          warning.style.display = 'inline-flex';
+          warning.innerHTML = '<i class="fas fa-check-circle"></i> ' + (6 - checked) + ' transactions excluded';
+        }
+      });
+    });
+
+    // Factor card "Add" buttons (simple demo)
+    document.querySelectorAll('.factor-card .btn-add').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const input = this.closest('.manual-add').querySelector('input');
+        const val = input.value.trim();
+        if (val.length < 3) {
+          alert('Please enter at least 3 characters');
+          return;
+        }
+        const list = this.closest('.factor-card').querySelector('.manual-list');
+        const item = document.createElement('div');
+        item.className = 'item';
+        item.innerHTML = val + ' <i class="fas fa-times"></i>';
+        list.appendChild(item);
+        input.value = '';
+        // remove on click
+        item.querySelector('i').addEventListener('click', function() {
+          item.remove();
+        });
+      });
+    });
+
+    // Add row button (demo)
+    document.querySelector('.btn-sm.primary')?.addEventListener('click', function() {
+      const tbody = document.querySelector('.comparison tbody');
+      const newRow = document.createElement('tr');
+      newRow.innerHTML = `
+        <td class="include-cell"><input type="checkbox" checked></td>
+        <td>01.01.2026</td>
+        <td>New Address</td>
+        <td>6434</td>
+        <td>4</td>
+        <td>5</td>
+        <td>90</td>
+        <td>2000</td>
+        <td>2,800,000</td>
+        <td class="price-per-sqm">31,111</td>
+      `;
+      tbody.appendChild(newRow);
+      // attach event to new checkbox
+      const cb = newRow.querySelector('input[type="checkbox"]');
+      cb.addEventListener('change', function() {
+        const checked = document.querySelectorAll('.comparison .include-cell input:checked').length;
+        const firstStat = document.querySelector('.stats-panel .stat .value');
+        if (firstStat) firstStat.textContent = checked;
+      });
+      // update stats
+      const checked = document.querySelectorAll('.comparison .include-cell input:checked').length;
+      const firstStat = document.querySelector('.stats-panel .stat .value');
+      if (firstStat) firstStat.textContent = checked;
+    });
+
+    // Continue
+    continueBtn.addEventListener('click', function() {
+      alert('✅ Phase 4 complete! Proceeding to Step 5: Final Valuation & Export');
+    });
+
+    // initial recalc
+    recalc();
+
+    // initial stats
+    const initialChecked = document.querySelectorAll('.comparison .include-cell input:checked').length;
+    const firstStat = document.querySelector('.stats-panel .stat .value');
+    if (firstStat) firstStat.textContent = initialChecked;
+
+    console.log('SHAMAY.AI Phase 4 – Factors & Calculation ready');
+  })();
+</script>
+</body>
+</html>

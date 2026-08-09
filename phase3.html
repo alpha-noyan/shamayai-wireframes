@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SHAMAY.AI · Phase 3 – Verification Interface</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: #f0f5fe;
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .app-container {
+      max-width: 1360px;
+      width: 100%;
+      background: #ffffff;
+      border-radius: 40px;
+      box-shadow: 0 25px 60px -12px rgba(0, 42, 92, 0.20);
+      overflow: hidden;
+      animation: fadeSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeSlideUp {
+      0% { opacity: 0; transform: translateY(24px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* top bar */
+    .top-bar {
+      padding: 20px 32px 12px 32px;
+      border-bottom: 1px solid #e9eff8;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffffff;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand i {
+      font-size: 28px;
+      color: #1a5fb4;
+      background: #e2edff;
+      padding: 8px;
+      border-radius: 14px;
+    }
+    .brand span {
+      font-weight: 700;
+      font-size: 20px;
+      color: #0b2b4a;
+      letter-spacing: -0.3px;
+    }
+    .brand small {
+      font-weight: 400;
+      font-size: 12px;
+      color: #5b7a9a;
+      margin-left: 6px;
+    }
+    .progress-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .step-dot {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #7a93b0;
+    }
+    .step-dot .circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 40px;
+      background: #e9eff8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: #2e4b6b;
+      transition: 0.2s;
+    }
+    .step-dot.active .circle {
+      background: #1a5fb4;
+      color: white;
+      box-shadow: 0 4px 10px rgba(26, 95, 180, 0.25);
+    }
+    .step-dot.completed .circle {
+      background: #1a5fb4;
+      color: white;
+    }
+    .step-dot .label { display: none; }
+    @media (min-width: 700px) { .step-dot .label { display: inline; } }
+    .breadcrumb-arrow { color: #cbdae9; font-size: 14px; }
+
+    /* split layout – verification */
+    .split-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      background: #f8fbff;
+      min-height: 600px;
+    }
+    @media (max-width: 860px) {
+      .split-layout { grid-template-columns: 1fr; }
+    }
+
+    /* LEFT: document viewer with highlights */
+    .left-panel {
+      background: #f2f7fe;
+      padding: 24px 20px 24px 24px;
+      border-right: 1px solid #dce8f5;
+      display: flex;
+      flex-direction: column;
+    }
+    .panel-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #5b7a9a;
+      font-weight: 600;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .panel-label i { color: #1a5fb4; }
+
+    .doc-viewer {
+      background: #ffffff;
+      border-radius: 20px;
+      border: 1px solid #dce8f5;
+      padding: 18px 16px;
+      flex: 1;
+      min-height: 360px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+      position: relative;
+      overflow: auto;
+    }
+    .doc-page-mock {
+      background: #fafcff;
+      border-radius: 12px;
+      padding: 20px 18px;
+      font-size: 14px;
+      color: #1f3f5c;
+      line-height: 1.6;
+      position: relative;
+    }
+    .doc-page-mock .highlight {
+      background: #f9e45b;
+      padding: 2px 4px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: 0.15s;
+      position: relative;
+    }
+    .doc-page-mock .highlight:hover {
+      background: #f5d742;
+      box-shadow: 0 0 0 2px #1a5fb4;
+    }
+    .doc-page-mock .highlight.high-conf {
+      background: #c8e6c9;
+    }
+    .doc-page-mock .highlight.med-conf {
+      background: #fff9c4;
+    }
+    .doc-page-mock .highlight.low-conf {
+      background: #ffcdd2;
+    }
+    .doc-page-mock .line-num {
+      color: #9bb1cc;
+      font-size: 11px;
+      margin-right: 10px;
+      user-select: none;
+    }
+    .doc-controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .doc-controls .btn-icon {
+      background: #e9eff8;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 40px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #1f3f5c;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .doc-controls .btn-icon:hover { background: #dce8f5; }
+    .doc-controls .btn-icon.active { background: #1a5fb4; color: white; }
+
+    /* RIGHT: extracted data */
+    .right-panel {
+      padding: 24px 28px 28px 28px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+    }
+    .form-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #0b2b4a;
+      letter-spacing: -0.4px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .form-title i { color: #1a5fb4; }
+    .form-sub {
+      font-size: 14px;
+      color: #5b7a9a;
+      margin-top: 2px;
+      margin-bottom: 18px;
+    }
+
+    .extracted-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+    .field-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #fafcff;
+      padding: 10px 16px;
+      border-radius: 16px;
+      border: 1px solid #e9eff8;
+      transition: 0.15s;
+      flex-wrap: wrap;
+    }
+    .field-row .field-label {
+      font-weight: 600;
+      font-size: 14px;
+      color: #0f3452;
+      min-width: 110px;
+    }
+    .field-row .field-value {
+      flex: 1;
+      font-size: 15px;
+      font-weight: 500;
+      color: #0b2b4a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .field-row .field-value input {
+      border: none;
+      background: transparent;
+      font-weight: 500;
+      font-size: 15px;
+      color: #0b2b4a;
+      border-bottom: 1.5px dashed #cbdae9;
+      padding: 2px 6px;
+      min-width: 60px;
+      transition: 0.15s;
+    }
+    .field-row .field-value input:focus {
+      outline: none;
+      border-bottom-color: #1a5fb4;
+      background: #f2f8ff;
+    }
+    .field-row .field-value .source-icon {
+      font-size: 13px;
+      color: #5b7a9a;
+      cursor: pointer;
+      background: #e9eff8;
+      padding: 2px 10px 2px 8px;
+      border-radius: 40px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .field-row .field-value .source-icon:hover { background: #dce8f5; }
+
+    .confidence-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 12px;
+      border-radius: 40px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .confidence-badge.high { background: #c8e6c9; color: #1e6b3a; }
+    .confidence-badge.medium { background: #fff9c4; color: #7a6b1f; }
+    .confidence-badge.low { background: #ffcdd2; color: #a13d3d; }
+
+    .color-dot {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 40px;
+      margin-right: 4px;
+    }
+    .color-dot.green { background: #2e7d32; }
+    .color-dot.orange { background: #ed8b00; }
+    .color-dot.red { background: #c62828; }
+
+    .action-bar {
+      margin-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      border-top: 1px solid #e9eff8;
+      padding-top: 18px;
+    }
+    .btn {
+      background: #e9eff8;
+      border: none;
+      padding: 10px 28px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 15px;
+      color: #1f3f5c;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: #1a5fb4;
+      color: white;
+      box-shadow: 0 6px 14px rgba(26, 95, 180, 0.25);
+    }
+    .btn-primary:hover { background: #134a8f; transform: scale(1.01); }
+    .btn-primary:disabled { opacity: 0.5; pointer-events: none; }
+    .btn-outline { background: transparent; border: 1.5px solid #cbdae9; }
+    .btn-outline:hover { background: #f2f8ff; border-color: #1a5fb4; }
+
+    .auto-save {
+      font-size: 13px;
+      color: #5b7a9a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .auto-save i { color: #25a56a; }
+
+    .trust-badge {
+      background: #eaf3fe;
+      border-radius: 40px;
+      padding: 6px 16px 6px 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #1a5fb4;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    /* floating annotation hint */
+    .annotation-hint {
+      background: #1a5fb4;
+      color: white;
+      border-radius: 40px;
+      padding: 8px 18px;
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(26,95,180,0.25);
+      margin-top: 10px;
+      animation: floatHint 2.8s ease-in-out infinite;
+    }
+    @keyframes floatHint {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+      100% { transform: translateY(0); }
+    }
+
+    .inline-hint {
+      font-size: 12px;
+      color: #5b7a9a;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .inline-hint i { color: #1a5fb4; }
+
+    /* tooltip simulation */
+    .source-popup {
+      display: none;
+      background: #ffffff;
+      border: 1px solid #dce8f5;
+      border-radius: 12px;
+      padding: 12px 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+      position: absolute;
+      z-index: 20;
+      max-width: 260px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="brand">
+      <i class="fas fa-cubes"></i>
+      <span>SHAMAY<span style="font-weight:300;">.AI</span></span>
+      <small>· valuation studio</small>
+    </div>
+    <div class="progress-breadcrumb">
+      <div class="step-dot completed"><span class="circle"><i class="fas fa-check" style="font-size:12px;"></i></span><span class="label">Property</span></div>
+      <span class="breadcrumb-arrow"><i class="fas fa-chevron-right"></i></span>
+      <div class="step-dot completed"><span class="circle"><i class="fas fa-check" style="font-size:12px;"></i></span><span class="label">Docs</span></div>
+      <span class="breadcrumb-arrow"><i class="fas fa-chevron-right"></i></span>
+      <div class="step-dot active"><span class="circle">3</span><span class="label">Verify</span></div>
+      <span class="breadcrumb-arrow"><i class="fas fa-chevron-right"></i></span>
+      <div class="step-dot"><span class="circle">4</span><span class="label">Factors</span></div>
+      <span class="breadcrumb-arrow"><i class="fas fa-chevron-right"></i></span>
+      <div class="step-dot"><span class="circle">5</span><span class="label">Export</span></div>
+    </div>
+  </div>
+
+  <!-- SPLIT LAYOUT: VERIFICATION -->
+  <div class="split-layout">
+
+    <!-- LEFT: source document with highlights -->
+    <div class="left-panel">
+      <div class="panel-label">
+        <i class="fas fa-file-alt"></i> Tabu Extract · page 1
+        <span style="font-weight:400; font-size:12px; color:#7a93b0;">
+          <i class="fas fa-zoom-in"></i> 100%
+        </span>
+        <span style="margin-left:auto; font-weight:400; font-size:12px;">
+          <i class="fas fa-circle" style="color:#2e7d32;"></i> high
+          <i class="fas fa-circle" style="color:#ed8b00; margin-left:8px;"></i> verify
+          <i class="fas fa-circle" style="color:#c62828; margin-left:8px;"></i> manual
+        </span>
+      </div>
+      <div class="doc-viewer">
+        <div class="doc-page-mock">
+          <div><span class="line-num">01</span> <strong>Land Registration Extract</strong></div>
+          <div><span class="line-num">02</span> Managed at the <span class="highlight high-conf" data-field="office">Netanya Land Registration Office</span></div>
+          <div><span class="line-num">03</span> Produced via the Land Registrar's website on <span class="highlight high-conf" data-field="extract_date">23.4.2025</span></div>
+          <div><span class="line-num">04</span> </div>
+          <div><span class="line-num">05</span> <strong>Property:</strong> Block <span class="highlight high-conf" data-field="block">7926</span>, Parcel <span class="highlight high-conf" data-field="parcel">125</span></div>
+          <div><span class="line-num">06</span> Sub-parcel: <span class="highlight med-conf" data-field="sub_parcel">11</span> (apartment)</div>
+          <div><span class="line-num">07</span> Registered area: <span class="highlight high-conf" data-field="area">88.72</span> sq.m</div>
+          <div><span class="line-num">08</span> </div>
+          <div><span class="line-num">09</span> <strong>Ownership:</strong></div>
+          <div><span class="line-num">10</span> <span class="highlight high-conf" data-field="owner">Moshe Cohen</span>, ID 123456789, share 1/1</div>
+          <div><span class="line-num">11</span> </div>
+          <div><span class="line-num">12</span> <strong>Attachments:</strong></div>
+          <div><span class="line-num">13</span> Parking, marked <span class="highlight low-conf" data-field="attachment_parking">n'</span> in pink</div>
+          <div><span class="line-num">14</span> Storage, area <span class="highlight med-conf" data-field="attachment_storage">7.5</span> sq.m</div>
+          <div><span class="line-num">15</span> </div>
+          <div><span class="line-num">16</span> <strong>Notes:</strong> <span class="highlight med-conf" data-field="note">Caution regarding transfer to foreigners</span> from 17.4.2024</div>
+        </div>
+        <div style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;">
+          <span class="btn-icon"><i class="fas fa-chevron-left"></i> prev</span>
+          <span class="btn-icon active"><i class="fas fa-file-pdf"></i> page 1</span>
+          <span class="btn-icon"><i class="fas fa-chevron-right"></i> next</span>
+          <span class="btn-icon" style="margin-left:auto;"><i class="fas fa-vector-square"></i> highlight</span>
+          <span class="btn-icon"><i class="fas fa-undo-alt"></i> reset</span>
+        </div>
+        <div class="annotation-hint">
+          <i class="fas fa-pen-fancy"></i> Click any highlight → jump to field
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: extracted data fields -->
+    <div class="right-panel">
+      <div class="form-title">
+        <i class="fas fa-check-double"></i> Extracted data
+      </div>
+      <div class="form-sub">Review &amp; confirm extracted fields · click source icon to verify</div>
+
+      <div class="trust-badge">
+        <i class="fas fa-shield-alt"></i> 6 fields verified · 1 needs review
+      </div>
+
+      <div class="extracted-fields">
+        <!-- Block -->
+        <div class="field-row">
+          <span class="field-label"><i class="fas fa-hashtag"></i> Block</span>
+          <div class="field-value">
+            <input type="text" value="7926" id="blockField">
+            <span class="confidence-badge high"><span class="color-dot green"></span> 98%</span>
+            <span class="source-icon" data-field="block"><i class="fas fa-arrow-up-right-from-square"></i> source</span>
+          </div>
+        </div>
+        <!-- Parcel -->
+        <div class="field-row">
+          <span class="field-label"><i class="fas fa-map-pin"></i> Parcel</span>
+          <div class="field-value">
+            <input type="text" value="125" id="parcelField">
+            <span class="confidence-badge high"><span class="color-dot green"></span> 97%</span>
+            <span class="source-icon" data-field="parcel"><i class="fas fa-arrow-up-right-from-square"></i> source</span>
+          </div>
+        </div>
+        <!-- Sub-parcel -->
+        <div class="field-row" style="border-color: #fff9c4; background: #fffef5;">
+          <span class="field-label"><i class="fas fa-layer-group"></i> Sub-parcel</span>
+          <div class="field-value">
+            <input type="text" value="11" id="subParcelField" style="border-bottom-color: #ed8b00;">
+            <span class="confidence-badge medium"><span class="color-dot orange"></span> 82%</span>
+            <span class="source-icon" data-field="sub_parcel"><i class="fas fa-arrow-up-right-from-square"></i> source</span>
+          </div>
+        </div>
+        <!-- Area -->
+        <div class="field-row">
+          <span class="field-label"><i class="fas fa-arrows-left-right"></i> Area (sq.m)</span>
+          <div class="field-value">
+            <input type="text" value="88.72" id="areaField">
+            <span class="confidence-badge high"><span class="color-dot green"></span> 99%</span>
+            <span class="source-icon" data-field="area"><i class="fas fa-arrow-up-right-from-square"></i> source</span>
+          </div>
+        </div>
+        <!-- Owner -->
+        <div class="field-row">
+          <span class="field-label"><i class="fas fa-user"></i> Owner</span>
+          <div class="field-value">
+            <input type="text" value="Moshe Cohen" id="ownerField">
+            <span class="confidence-badge high"><span class="color-dot green"></span> 96%</span>
+            <span class="source-icon" data-field="owner"><i class="fas fa-arrow-up-right-from-square"></i> source</span>
+          </div>
+        </div>
+        <!-- Attachment (parking) – low confidence -->
+        <div class="field-row" style="border-color: #ffcdd2; background: #fff6f6;">
+          <span class="field-label"><i class="fas fa-car"></i> Parking mark</span>
+          <div class="field-value">
+            <input type="text" value="n'" id="parkingField" style="border-bottom-color: #c62828;">
+            <span class="confidence-badge low"><span class="color-dot red"></span> 64%</span>
+            <span class="source-icon" data-field="attachment_parking"><i class="fas fa-arrow-up-right-from-square"></i> source</span>
+          </div>
+        </div>
+        <!-- Note -->
+        <div class="field-row">
+          <span class="field-label"><i class="fas fa-sticky-note"></i> Note</span>
+          <div class="field-value">
+            <input type="text" value="Caution regarding transfer to foreigners" id="noteField" style="font-weight:400;">
+            <span class="confidence-badge medium"><span class="color-dot orange"></span> 78%</span>
+            <span class="source-icon" data-field="note"><i class="fas fa-arrow-up-right-from-square"></i> source</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="inline-hint" style="margin-top:4px;">
+        <i class="fas fa-pencil"></i> click any value to edit · manual overrides are logged
+      </div>
+
+      <!-- action bar -->
+      <div class="action-bar">
+        <div class="auto-save">
+          <i class="fas fa-circle-check"></i> all changes saved · <span id="fieldCount">7</span> fields
+        </div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <button class="btn btn-outline" id="resetFieldsBtn"><i class="fas fa-undo-alt"></i> reset</button>
+          <a href="./phase4.html">
+            <button class="btn btn-primary" id="continueBtn"><i class="fas fa-arrow-right"></i> Continue →</button>
+          </a>
+          
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const continueBtn = document.getElementById('continueBtnnn');
+    const resetBtn = document.getElementById('resetFieldsBtn');
+    const fieldCount = document.getElementById('fieldCount');
+
+    // Simulate source click: highlight in left panel
+    document.querySelectorAll('.source-icon').forEach(el => {
+      el.addEventListener('click', function(e) {
+        e.stopPropagation();
+        const field = this.dataset.field;
+        // find corresponding highlight in left panel
+        const highlight = document.querySelector(`.doc-page-mock .highlight[data-field="${field}"]`);
+        if (highlight) {
+          // scroll to it
+          highlight.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          highlight.style.boxShadow = '0 0 0 3px #1a5fb4';
+          highlight.style.transition = '0.2s';
+          setTimeout(() => {
+            highlight.style.boxShadow = '';
+          }, 1200);
+        } else {
+          // fallback: flash the field row
+          const row = this.closest('.field-row');
+          if (row) {
+            row.style.borderColor = '#1a5fb4';
+            row.style.background = '#e2edff';
+            setTimeout(() => {
+              row.style.borderColor = '';
+              row.style.background = '';
+            }, 800);
+          }
+        }
+      });
+    });
+
+    // Click on highlight in left panel → focus corresponding field
+    document.querySelectorAll('.doc-page-mock .highlight').forEach(el => {
+      el.addEventListener('click', function() {
+        const field = this.dataset.field;
+        // find input in right panel
+        const inputs = document.querySelectorAll('.field-value input');
+        let targetInput = null;
+        const map = {
+          'office': null,
+          'extract_date': null,
+          'block': 'blockField',
+          'parcel': 'parcelField',
+          'sub_parcel': 'subParcelField',
+          'area': 'areaField',
+          'owner': 'ownerField',
+          'attachment_parking': 'parkingField',
+          'attachment_storage': null,
+          'note': 'noteField'
+        };
+        const id = map[field];
+        if (id) {
+          targetInput = document.getElementById(id);
+        }
+        if (targetInput) {
+          targetInput.focus();
+          targetInput.select();
+          targetInput.style.background = '#e2edff';
+          setTimeout(() => { targetInput.style.background = ''; }, 600);
+        }
+      });
+    });
+
+    // Continue
+    continueBtn.addEventListener('click', function() {
+      alert('✅ Phase 3 complete! Proceeding to Step 4: Factors & Considerations');
+    });
+
+    // Reset fields to original (demo)
+    resetBtn.addEventListener('click', function() {
+      const defaults = {
+        blockField: '7926',
+        parcelField: '125',
+        subParcelField: '11',
+        areaField: '88.72',
+        ownerField: 'Moshe Cohen',
+        parkingField: "n'",
+        noteField: 'Caution regarding transfer to foreigners'
+      };
+      Object.entries(defaults).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val;
+      });
+      // reset styles
+      document.querySelectorAll('.field-row').forEach(row => {
+        row.style.borderColor = '';
+        row.style.background = '';
+      });
+    });
+
+    // Update field count on edit (just visual)
+    document.querySelectorAll('.field-value input').forEach(inp => {
+      inp.addEventListener('input', function() {
+        // mark as edited
+        const row = this.closest('.field-row');
+        if (row) {
+          row.style.borderColor = '#1a5fb4';
+          row.style.background = '#f2f8ff';
+          setTimeout(() => {
+            row.style.borderColor = '';
+            row.style.background = '';
+          }, 1000);
+        }
+      });
+    });
+
+    // show field count
+    fieldCount.textContent = document.querySelectorAll('.field-row').length;
+
+    // simulate confidence badge update on input (just for demo)
+    console.log('SHAMAY.AI Phase 3 – Verification Interface ready');
+  })();
+</script>
+</body>
+</html>

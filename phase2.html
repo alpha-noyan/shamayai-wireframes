@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SHAMAY.AI · Phase 2 – Smart Document Upload</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: #f0f5fe;
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .app-container {
+      max-width: 1360px;
+      width: 100%;
+      background: #ffffff;
+      border-radius: 40px;
+      box-shadow: 0 25px 60px -12px rgba(0, 42, 92, 0.20);
+      overflow: hidden;
+      animation: fadeSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeSlideUp {
+      0% { opacity: 0; transform: translateY(24px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* top bar */
+    .top-bar {
+      padding: 20px 32px 12px 32px;
+      border-bottom: 1px solid #e9eff8;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffffff;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand i {
+      font-size: 28px;
+      color: #1a5fb4;
+      background: #e2edff;
+      padding: 8px;
+      border-radius: 14px;
+    }
+    .brand span {
+      font-weight: 700;
+      font-size: 20px;
+      color: #0b2b4a;
+      letter-spacing: -0.3px;
+    }
+    .brand small {
+      font-weight: 400;
+      font-size: 12px;
+      color: #5b7a9a;
+      margin-left: 6px;
+    }
+    .progress-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .step-dot {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #7a93b0;
+    }
+    .step-dot .circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 40px;
+      background: #e9eff8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: #2e4b6b;
+      transition: 0.2s;
+    }
+    .step-dot.active .circle {
+      background: #1a5fb4;
+      color: white;
+      box-shadow: 0 4px 10px rgba(26, 95, 180, 0.25);
+    }
+    .step-dot.completed .circle {
+      background: #1a5fb4;
+      color: white;
+    }
+    .step-dot .label {
+      display: none;
+    }
+    @media (min-width: 700px) {
+      .step-dot .label { display: inline; }
+    }
+    .breadcrumb-arrow { color: #cbdae9; font-size: 14px; }
+
+    /* split */
+    .split-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      background: #f8fbff;
+    }
+    .left-panel {
+      background: #ffffff;
+      padding: 28px 24px;
+      border-right: 1px solid #e2ebf6;
+      display: flex;
+      flex-direction: column;
+      min-height: 540px;
+    }
+    .right-panel {
+      padding: 28px 28px 32px 28px;
+      background: #ffffff;
+    }
+    @media (max-width: 800px) {
+      .split-layout { grid-template-columns: 1fr; }
+      .left-panel { border-right: none; border-bottom: 1px solid #e2ebf6; }
+    }
+
+    .panel-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #5b7a9a;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .panel-label i { color: #1a5fb4; }
+
+    /* document card preview */
+    .doc-preview-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 4px;
+    }
+    .doc-item {
+      background: #f2f8ff;
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border: 1px solid #dce8f5;
+      transition: all 0.2s;
+    }
+    .doc-item .icon {
+      width: 40px;
+      height: 40px;
+      background: #dce8f5;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1a5fb4;
+      font-size: 18px;
+    }
+    .doc-item .info { flex: 1; }
+    .doc-item .info .name { font-weight: 600; font-size: 14px; color: #0b2b4a; }
+    .doc-item .info .meta { font-size: 12px; color: #5b7a9a; display: flex; gap: 12px; }
+    .doc-item .status {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 40px;
+    }
+    .status.uploaded { background: #d4edda; color: #0e6b3e; }
+    .status.processing { background: #fff3cd; color: #8a6d1f; animation: pulseStatus 1.2s infinite; }
+    .status.error { background: #f8dddd; color: #a13d3d; }
+    @keyframes pulseStatus {
+      0% { opacity: 0.7; }
+      50% { opacity: 1; }
+      100% { opacity: 0.7; }
+    }
+    .doc-item .confidence {
+      font-size: 12px;
+      background: #e9eff8;
+      padding: 2px 10px;
+      border-radius: 40px;
+      color: #1f4a7a;
+    }
+
+    /* right side upload */
+    .form-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #0b2b4a;
+      letter-spacing: -0.4px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .form-title i { color: #1a5fb4; }
+    .form-sub {
+      font-size: 14px;
+      color: #5b7a9a;
+      margin-top: 4px;
+      margin-bottom: 20px;
+    }
+
+    .drop-zone {
+      background: #fafcff;
+      border: 2px dashed #cbdae9;
+      border-radius: 24px;
+      padding: 32px 20px;
+      text-align: center;
+      transition: 0.25s;
+      cursor: pointer;
+      margin-bottom: 20px;
+      position: relative;
+    }
+    .drop-zone:hover {
+      border-color: #1a5fb4;
+      background: #f2f8ff;
+    }
+    .drop-zone.dragover {
+      border-color: #1a5fb4;
+      background: #e2edff;
+      box-shadow: 0 0 0 4px rgba(26, 95, 180, 0.08);
+    }
+    .drop-zone i {
+      font-size: 40px;
+      color: #1a5fb4;
+      background: #e2edff;
+      padding: 16px;
+      border-radius: 60px;
+      margin-bottom: 12px;
+    }
+    .drop-zone h4 { color: #0b2b4a; font-weight: 600; }
+    .drop-zone p { color: #5b7a9a; font-size: 14px; }
+    .drop-zone .browse-btn {
+      display: inline-block;
+      margin-top: 12px;
+      background: #1a5fb4;
+      color: white;
+      padding: 10px 28px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .upload-queue {
+      margin-top: 8px;
+    }
+    .queue-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #f8fbff;
+      padding: 10px 16px;
+      border-radius: 14px;
+      margin-bottom: 8px;
+      border-left: 4px solid #1a5fb4;
+      animation: slideIn 0.3s ease;
+    }
+    @keyframes slideIn {
+      0% { opacity: 0; transform: translateX(-8px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+    .queue-item .file-icon { color: #1a5fb4; font-size: 18px; width: 28px; }
+    .queue-item .file-name { flex: 1; font-weight: 500; color: #0b2b4a; font-size: 14px; }
+    .queue-item .file-size { font-size: 12px; color: #5b7a9a; }
+    .queue-item .progress-bar {
+      width: 100px;
+      height: 6px;
+      background: #dce8f5;
+      border-radius: 40px;
+      overflow: hidden;
+    }
+    .queue-item .progress-bar .fill {
+      height: 100%;
+      background: #1a5fb4;
+      width: 0%;
+      border-radius: 40px;
+      transition: width 0.4s;
+    }
+    .queue-item .status-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 12px;
+      border-radius: 40px;
+    }
+    .status-badge.scanning { background: #fff3cd; color: #8a6d1f; }
+    .status-badge.done { background: #d4edda; color: #0e6b3e; }
+    .status-badge.fail { background: #f8dddd; color: #a13d3d; }
+
+    .btn {
+      background: #e9eff8;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 15px;
+      color: #1f3f5c;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: #1a5fb4;
+      color: white;
+      box-shadow: 0 6px 14px rgba(26, 95, 180, 0.25);
+    }
+    .btn-primary:hover { background: #134a8f; transform: scale(1.01); }
+    .btn-primary:disabled { opacity: 0.5; pointer-events: none; }
+    .btn-outline { background: transparent; border: 1.5px solid #cbdae9; }
+    .btn-outline:hover { background: #f2f8ff; border-color: #1a5fb4; }
+
+    .action-bar {
+      margin-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .auto-save {
+      font-size: 13px;
+      color: #5b7a9a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .auto-save i { color: #25a56a; }
+
+    .trust-badge {
+      background: #eaf3fe;
+      border-radius: 40px;
+      padding: 6px 16px 6px 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #1a5fb4;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .inline-hint {
+      font-size: 12px;
+      color: #5b7a9a;
+      margin-top: 6px;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .inline-hint i { color: #1a5fb4; }
+
+    /* ai pre-scan indicator */
+    .ai-scan-badge {
+      background: #eaf3fe;
+      border-radius: 40px;
+      padding: 4px 14px 4px 10px;
+      font-size: 13px;
+      color: #0b2b4a;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .ai-scan-badge i { color: #1a5fb4; }
+
+    .doc-type-tag {
+      background: #dce8f5;
+      border-radius: 40px;
+      padding: 2px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #1f4a7a;
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="brand">
+      <i class="fas fa-cubes"></i>
+      <span>SHAMAY<span style="font-weight:300;">.AI</span></span>
+      <small>· valuation studio</small>
+    </div>
+    <div class="progress-breadcrumb">
+      <div class="step-dot completed"><span class="circle"><i class="fas fa-check" style="font-size:12px;"></i></span><span class="label">Property</span></div>
+      <span class="breadcrumb-arrow"><i class="fas fa-chevron-right"></i></span>
+      <div class="step-dot active"><span class="circle">2</span><span class="label">Docs</span></div>
+      <span class="breadcrumb-arrow"><i class="fas fa-chevron-right"></i></span>
+      <div class="step-dot"><span class="circle">3</span><span class="label">Verify</span></div>
+      <span class="breadcrumb-arrow"><i class="fas fa-chevron-right"></i></span>
+      <div class="step-dot"><span class="circle">4</span><span class="label">Factors</span></div>
+      <span class="breadcrumb-arrow"><i class="fas fa-chevron-right"></i></span>
+      <div class="step-dot"><span class="circle">5</span><span class="label">Export</span></div>
+    </div>
+  </div>
+
+  <!-- SPLIT LAYOUT -->
+  <div class="split-layout">
+
+    <!-- LEFT: uploaded documents preview -->
+    <div class="left-panel">
+      <div class="panel-label">
+        <i class="fas fa-file-pdf"></i> uploaded documents · <span id="docCount">3</span> files
+      </div>
+      <div class="doc-preview-list">
+        <div class="doc-item">
+          <div class="icon"><i class="fas fa-file-pdf"></i></div>
+          <div class="info">
+            <div class="name">Tabu Extract</div>
+            <div class="meta"><span>OCR: block, parcel, area</span> <span class="doc-type-tag">extract</span></div>
+          </div>
+          <span class="status uploaded"><i class="fas fa-check-circle"></i> processed</span>
+          <span class="confidence"><i class="fas fa-robot"></i> 98%</span>
+        </div>
+        <div class="doc-item">
+          <div class="icon"><i class="fas fa-file-pdf"></i></div>
+          <div class="info">
+            <div class="name">Building Permit #322/97</div>
+            <div class="meta"><span>permit no., date, description</span> <span class="doc-type-tag">permit</span></div>
+          </div>
+          <span class="status uploaded"><i class="fas fa-check-circle"></i> processed</span>
+          <span class="confidence"><i class="fas fa-robot"></i> 95%</span>
+        </div>
+        <div class="doc-item">
+          <div class="icon"><i class="fas fa-file-pdf"></i></div>
+          <div class="info">
+            <div class="name">Condominium Order</div>
+            <div class="meta"><span>building description, units</span> <span class="doc-type-tag">order</span></div>
+          </div>
+          <span class="status processing"><i class="fas fa-spinner fa-pulse"></i> scanning</span>
+          <span class="confidence"><i class="fas fa-robot"></i> 82%</span>
+        </div>
+        <div class="doc-item" style="border-style:dashed; border-color:#cbdae9; background:#fafcff;">
+          <div class="icon" style="background:#e9eff8; color:#5b7a9a;"><i class="fas fa-plus"></i></div>
+          <div class="info">
+            <div class="name" style="color:#5b7a9a;">Drop or click to add more</div>
+            <div class="meta">PDF, images, CSV supported</div>
+          </div>
+          <span class="status" style="background:#e9eff8; color:#5b7a9a;">ready</span>
+        </div>
+      </div>
+      <div style="margin-top:auto; padding-top:16px;">
+        <div class="ai-scan-badge"><i class="fas fa-bolt"></i> AI pre‑scan: 3 documents identified</div>
+        <div class="inline-hint" style="margin-top:6px;"><i class="fas fa-info-circle"></i> click any document to view extraction highlights</div>
+      </div>
+    </div>
+
+    <!-- RIGHT: upload zone + queue -->
+    <div class="right-panel">
+      <div class="form-title">
+        <i class="fas fa-cloud-upload-alt"></i> Step 2: Smart upload
+      </div>
+      <div class="form-sub">Upload Tabu extract, permits, condominium order &amp; planning info.</div>
+
+      <div class="trust-badge">
+        <i class="fas fa-shield-alt"></i> automatic OCR · source tracking · confidence scores
+      </div>
+
+      <!-- DROP ZONE -->
+      <div class="drop-zone" id="dropZone">
+        <i class="fas fa-cloud-upload-alt"></i>
+        <h4>Drag &amp; drop your documents here</h4>
+        <p>or click to browse · PDF, JPEG, PNG, CSV</p>
+        <div class="browse-btn"><i class="fas fa-folder-open"></i> Choose files</div>
+        <input type="file" multiple id="fileInput" style="display:none;" accept=".pdf,.jpg,.jpeg,.png,.csv">
+        <div style="margin-top:10px; font-size:12px; color:#7a93b0;">
+          <i class="fas fa-robot"></i> AI will auto‑detect document type
+        </div>
+      </div>
+
+      <!-- Upload queue -->
+      <div class="upload-queue" id="uploadQueue">
+        <div class="queue-item">
+          <div class="file-icon"><i class="fas fa-file-pdf"></i></div>
+          <div class="file-name">Tabu_Extract_Jerusalem.pdf</div>
+          <div class="file-size">2.4 MB</div>
+          <div class="progress-bar"><div class="fill" style="width:100%;"></div></div>
+          <span class="status-badge done"><i class="fas fa-check-circle"></i> done</span>
+        </div>
+        <div class="queue-item">
+          <div class="file-icon"><i class="fas fa-file-pdf"></i></div>
+          <div class="file-name">Building_Permit_322_97.pdf</div>
+          <div class="file-size">1.1 MB</div>
+          <div class="progress-bar"><div class="fill" style="width:100%;"></div></div>
+          <span class="status-badge done"><i class="fas fa-check-circle"></i> done</span>
+        </div>
+        <div class="queue-item" id="processingItem">
+          <div class="file-icon"><i class="fas fa-file-pdf"></i></div>
+          <div class="file-name">Condominium_Order_2025.pdf</div>
+          <div class="file-size">0.8 MB</div>
+          <div class="progress-bar"><div class="fill" style="width:65%;"></div></div>
+          <span class="status-badge scanning"><i class="fas fa-spinner fa-pulse"></i> scanning</span>
+        </div>
+        <!-- new items will be appended here via JS -->
+      </div>
+
+      <div class="inline-hint" style="margin-top:4px;">
+        <i class="fas fa-arrow-right"></i> required: Tabu extract (block/parcel), permit (no./date)
+      </div>
+
+      <!-- action bar -->
+      <div class="action-bar">
+        <div class="auto-save">
+          <i class="fas fa-circle-check"></i> auto‑saved · <span id="fileCountDisplay">3</span> files
+        </div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <button class="btn btn-outline" id="clearQueueBtn"><i class="fas fa-trash-alt"></i> Clear</button>
+          <a href="./phase3.html">
+            <button class="btn btn-primary" id="continueBtn"><i class="fas fa-arrow-right"></i> Continue →</button>
+          </a>
+          
+        </div>
+      </div>
+
+      <div style="margin-top:10px; font-size:12px; color:#5b7a9a; display:flex; gap:16px; flex-wrap:wrap;">
+        <span><i class="fas fa-ocr"></i> OCR extracts block, parcel, permit no.</span>
+        <span><i class="fas fa-file-signature"></i> missing fields → manual input</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const uploadQueue = document.getElementById('uploadQueue');
+    const continueBtn = document.getElementById('continueBtnnn');
+    const clearQueueBtn = document.getElementById('clearQueueBtn');
+    const docCountSpan = document.getElementById('docCount');
+    const fileCountDisplay = document.getElementById('fileCountDisplay');
+
+    // initial files count
+    let fileCount = 3;
+
+    function updateCounts() {
+      const items = uploadQueue.querySelectorAll('.queue-item').length;
+      docCountSpan.textContent = items;
+      fileCountDisplay.textContent = items;
+      // enable continue only if we have at least 1 doc (for demo)
+      continueBtn.disabled = (items === 0);
+    }
+
+    // Simulate adding a file to queue
+    function addFileToQueue(fileName, size, status = 'scanning', progress = 30) {
+      const item = document.createElement('div');
+      item.className = 'queue-item';
+      const ext = fileName.split('.').pop().toLowerCase();
+      const icon = ext === 'pdf' ? 'fa-file-pdf' : (ext === 'csv' ? 'fa-file-csv' : 'fa-file-image');
+      const statusMap = {
+        'scanning': '<i class="fas fa-spinner fa-pulse"></i> scanning',
+        'done': '<i class="fas fa-check-circle"></i> done',
+        'fail': '<i class="fas fa-exclamation-circle"></i> error'
+      };
+      const badgeClass = {
+        'scanning': 'scanning',
+        'done': 'done',
+        'fail': 'fail'
+      };
+      item.innerHTML = `
+        <div class="file-icon"><i class="fas ${icon}"></i></div>
+        <div class="file-name">${fileName}</div>
+        <div class="file-size">${size}</div>
+        <div class="progress-bar"><div class="fill" style="width:${progress}%;"></div></div>
+        <span class="status-badge ${badgeClass[status] || 'scanning'}">${statusMap[status] || status}</span>
+      `;
+      uploadQueue.appendChild(item);
+      updateCounts();
+
+      // auto-simulate progress if scanning
+      if (status === 'scanning') {
+        const fill = item.querySelector('.fill');
+        let p = progress;
+        const interval = setInterval(() => {
+          p += Math.floor(Math.random() * 12) + 3;
+          if (p >= 100) {
+            p = 100;
+            clearInterval(interval);
+            const badge = item.querySelector('.status-badge');
+            badge.className = 'status-badge done';
+            badge.innerHTML = '<i class="fas fa-check-circle"></i> done';
+            // maybe add confidence tag
+          }
+          fill.style.width = p + '%';
+        }, 400);
+      }
+    }
+
+    // drop zone events
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+    });
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('dragover');
+    });
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      const files = e.dataTransfer.files;
+      if (files.length) {
+        for (let f of files) {
+          const size = (f.size / 1024 / 1024).toFixed(1) + ' MB';
+          const status = Math.random() > 0.2 ? 'scanning' : 'fail';
+          const progress = Math.floor(Math.random() * 40) + 20;
+          addFileToQueue(f.name, size, status, progress);
+        }
+      }
+    });
+    dropZone.addEventListener('click', () => fileInput.click());
+
+    fileInput.addEventListener('change', (e) => {
+      const files = e.target.files;
+      if (files.length) {
+        for (let f of files) {
+          const size = (f.size / 1024 / 1024).toFixed(1) + ' MB';
+          const status = Math.random() > 0.15 ? 'scanning' : 'fail';
+          const progress = Math.floor(Math.random() * 50) + 10;
+          addFileToQueue(f.name, size, status, progress);
+        }
+      }
+      fileInput.value = '';
+    });
+
+    // clear queue (demo)
+    clearQueueBtn.addEventListener('click', () => {
+      // keep only the "drop or click to add" hint? we'll remove all queue items
+      const items = uploadQueue.querySelectorAll('.queue-item');
+      items.forEach(el => el.remove());
+      updateCounts();
+      // add a placeholder
+      const placeholder = document.createElement('div');
+      placeholder.className = 'queue-item';
+      placeholder.style.borderLeft = '4px solid #cbdae9';
+      placeholder.style.background = '#fafcff';
+      placeholder.innerHTML = `
+        <div class="file-icon" style="color:#5b7a9a;"><i class="fas fa-cloud-upload-alt"></i></div>
+        <div class="file-name" style="color:#5b7a9a;">No files uploaded yet</div>
+        <div class="file-size" style="color:#9bb1cc;">drop files above</div>
+        <span class="status-badge" style="background:#e9eff8; color:#5b7a9a;">empty</span>
+      `;
+      uploadQueue.appendChild(placeholder);
+      updateCounts();
+    });
+
+    // continue (simulate)
+    continueBtn.addEventListener('click', function() {
+      if (!this.disabled) {
+        alert('✅ Phase 2 complete! Proceeding to Step 3: Verification Interface (split-screen validation)');
+      }
+    });
+
+    // simulate removing the processing item after a few seconds (demo)
+    setTimeout(() => {
+      const procItem = document.getElementById('processingItem');
+      if (procItem) {
+        const badge = procItem.querySelector('.status-badge');
+        badge.className = 'status-badge done';
+        badge.innerHTML = '<i class="fas fa-check-circle"></i> done';
+        const fill = procItem.querySelector('.fill');
+        fill.style.width = '100%';
+      }
+    }, 4000);
+
+    // initial update
+    updateCounts();
+
+    // optional: allow click on doc preview to simulate highlight
+    document.querySelectorAll('.doc-item').forEach(item => {
+      item.addEventListener('click', function() {
+        if (!this.querySelector('.status.processing')) {
+          this.style.borderColor = '#1a5fb4';
+          this.style.background = '#e2edff';
+          setTimeout(() => { this.style.borderColor = ''; this.style.background = ''; }, 600);
+        }
+      });
+    });
+
+    console.log('SHAMAY.AI Phase 2 – Smart Document Upload ready');
+  })();
+</script>
+</body>
+</html>

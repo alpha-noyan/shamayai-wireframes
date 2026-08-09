@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SHAMAY.AI · Phase 5 – Final Valuation & Export</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: #f0f5fe;
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .app-container {
+      max-width: 1360px;
+      width: 100%;
+      background: #ffffff;
+      border-radius: 40px;
+      box-shadow: 0 25px 60px -12px rgba(0, 42, 92, 0.20);
+      overflow: hidden;
+      animation: fadeSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeSlideUp {
+      0% { opacity: 0; transform: translateY(24px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* top bar */
+    .top-bar {
+      padding: 20px 32px 12px 32px;
+      border-bottom: 1px solid #e9eff8;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffffff;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand i {
+      font-size: 28px;
+      color: #1a5fb4;
+      background: #e2edff;
+      padding: 8px;
+      border-radius: 14px;
+    }
+    .brand span {
+      font-weight: 700;
+      font-size: 20px;
+      color: #0b2b4a;
+      letter-spacing: -0.3px;
+    }
+    .brand small {
+      font-weight: 400;
+      font-size: 12px;
+      color: #5b7a9a;
+      margin-left: 6px;
+    }
+    .progress-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .step-dot {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #7a93b0;
+    }
+    .step-dot .circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 40px;
+      background: #e9eff8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: #2e4b6b;
+      transition: 0.2s;
+    }
+    .step-dot.active .circle {
+      background: #1a5fb4;
+      color: white;
+      box-shadow: 0 4px 10px rgba(26, 95, 180, 0.25);
+    }
+    .step-dot.completed .circle {
+      background: #1a5fb4;
+      color: white;
+    }
+    .step-dot .label { display: none; }
+    @media (min-width: 700px) { .step-dot .label { display: inline; } }
+    .breadcrumb-arrow { color: #cbdae9; font-size: 14px; }
+
+    /* content */
+    .content {
+      padding: 24px 32px 32px 32px;
+      background: #fafcff;
+    }
+
+    /* final valuation card */
+    .final-card {
+      background: #ffffff;
+      border-radius: 24px;
+      border: 1px solid #e9eff8;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.02);
+    }
+
+    .final-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #0b2b4a;
+      letter-spacing: -0.4px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .final-title i { color: #1a5fb4; }
+    .final-sub {
+      font-size: 14px;
+      color: #5b7a9a;
+      margin-bottom: 18px;
+    }
+
+    /* valuation statement */
+    .valuation-statement {
+      background: #f2f8ff;
+      border-radius: 16px;
+      padding: 20px 24px;
+      border-left: 6px solid #1a5fb4;
+      margin-bottom: 20px;
+    }
+    .valuation-statement .label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #5b7a9a;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      margin-bottom: 6px;
+    }
+    .valuation-statement .text {
+      font-size: 18px;
+      line-height: 1.7;
+      color: #0b2b4a;
+      font-weight: 500;
+    }
+    .valuation-statement .text .value-num {
+      font-size: 28px;
+      font-weight: 800;
+      color: #1a5fb4;
+    }
+    .valuation-statement .text .value-text {
+      font-size: 20px;
+      font-weight: 700;
+      color: #0f3452;
+      display: block;
+      margin-top: 4px;
+      background: #ffffff;
+      padding: 6px 16px;
+      border-radius: 40px;
+      display: inline-block;
+    }
+
+    /* details grid */
+    .details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 700px) { .details-grid { grid-template-columns: 1fr; } }
+
+    .detail-item {
+      background: #fafcff;
+      border-radius: 16px;
+      padding: 14px 18px;
+      border: 1px solid #e9eff8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .detail-item .label {
+      font-size: 14px;
+      color: #5b7a9a;
+      font-weight: 500;
+    }
+    .detail-item .value {
+      font-size: 15px;
+      font-weight: 600;
+      color: #0b2b4a;
+    }
+    .detail-item .value .edit-hint {
+      font-weight: 400;
+      font-size: 12px;
+      color: #7a93b0;
+      margin-left: 6px;
+    }
+
+    /* appraiser declaration */
+    .declaration {
+      background: #f8fbff;
+      border-radius: 16px;
+      padding: 18px 22px;
+      border: 1px solid #dce8f5;
+      margin-bottom: 20px;
+    }
+    .declaration .header {
+      font-weight: 600;
+      font-size: 15px;
+      color: #0f3452;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .declaration .header i { color: #1a5fb4; }
+    .declaration .text {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #1f3f5c;
+      padding-left: 4px;
+    }
+    .declaration .signature-line {
+      margin-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .declaration .signature-line .sig {
+      border-top: 2px solid #0b2b4a;
+      padding-top: 4px;
+      min-width: 180px;
+      font-size: 14px;
+      color: #5b7a9a;
+    }
+
+    /* export actions */
+    .export-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .btn {
+      background: #e9eff8;
+      border: none;
+      padding: 10px 28px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 15px;
+      color: #1f3f5c;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: #1a5fb4;
+      color: white;
+      box-shadow: 0 6px 14px rgba(26, 95, 180, 0.25);
+    }
+    .btn-primary:hover { background: #134a8f; transform: scale(1.01); }
+    .btn-primary:disabled { opacity: 0.5; pointer-events: none; }
+    .btn-outline { background: transparent; border: 1.5px solid #cbdae9; }
+    .btn-outline:hover { background: #f2f8ff; border-color: #1a5fb4; }
+    .btn-success {
+      background: #1e7e34;
+      color: white;
+      box-shadow: 0 6px 14px rgba(30, 126, 52, 0.25);
+    }
+    .btn-success:hover { background: #16632a; transform: scale(1.01); }
+
+    .action-bar {
+      margin-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      border-top: 1px solid #e9eff8;
+      padding-top: 18px;
+    }
+    .auto-save {
+      font-size: 13px;
+      color: #5b7a9a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .auto-save i { color: #25a56a; }
+
+    .trust-badge {
+      background: #eaf3fe;
+      border-radius: 40px;
+      padding: 6px 16px 6px 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #1a5fb4;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .inline-hint {
+      font-size: 12px;
+      color: #5b7a9a;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-top: 6px;
+    }
+    .inline-hint i { color: #1a5fb4; }
+
+    /* Edit modal simulation */
+    .edit-badge {
+      background: #e9eff8;
+      border-radius: 40px;
+      padding: 2px 12px;
+      font-size: 12px;
+      color: #5b7a9a;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .edit-badge:hover { background: #dce8f5; }
+
+    /* final check */
+    .final-check {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #e8f5e9;
+      border-radius: 40px;
+      padding: 6px 18px 6px 14px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #1e6b3a;
+    }
+    .final-check i { color: #1e7e34; font-size: 18px; }
+
+    /* animation for signature */
+    .pulse-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 40px;
+      background: #25a56a;
+      margin-right: 6px;
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0% { opacity: 0.5; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.2); }
+      100% { opacity: 0.5; transform: scale(0.9); }
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="brand">
+      <i class="fas fa-cubes"></i>
+      <span>SHAMAY<span style="font-weight:300;">.AI</span></span>
+      <small>· valuation studio</small>
+    </div>
+    <div class="progress-breadcrumb">
+      <div class="step-dot completed"><span class="circle"><i class="fas fa-check" style="font-size:12px;"></i></span><span class="label">Property</span></div>
+      <span class="breadcrumb-arrow"><i class="fas fa-chevron-right"></i></span>
+      <div class="step-dot completed"><span class="circle"><i class="fas fa-check" style="font-size:12px;"></i></span><span class="label">Docs</span></div>
+      <span class="breadcrumb-arrow"><i class="fas fa-chevron-right"></i></span>
+      <div class="step-dot completed"><span class="circle"><i class="fas fa-check" style="font-size:12px;"></i></span><span class="label">Verify</span></div>
+      <span class="breadcrumb-arrow"><i class="fas fa-chevron-right"></i></span>
+      <div class="step-dot completed"><span class="circle"><i class="fas fa-check" style="font-size:12px;"></i></span><span class="label">Factors</span></div>
+      <span class="breadcrumb-arrow"><i class="fas fa-chevron-right"></i></span>
+      <div class="step-dot active"><span class="circle">5</span><span class="label">Export</span></div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <div class="trust-badge">
+      <i class="fas fa-shield-alt"></i> ready for final signature · all sections complete
+    </div>
+
+    <!-- Final Valuation Card -->
+    <div class="final-card">
+      <div class="final-title">
+        <i class="fas fa-flag-checkered"></i> Final Valuation & Signature
+      </div>
+      <div class="final-sub">Review the valuation summary, sign, and export the final report</div>
+
+      <!-- Valuation Statement -->
+      <div class="valuation-statement">
+        <div class="label"><i class="fas fa-gem"></i> Value opinion</div>
+        <div class="text">
+          Considering the property's location, its area, and all other data as stated and detailed above,
+          and taking into account values of similar relevant properties, the property value is estimated at
+          <span class="value-num">₪2,827,000</span>
+          <span class="value-text">(two million eight hundred twenty-seven thousand shekels)</span>
+          <div style="font-size:14px; font-weight:400; color:#5b7a9a; margin-top:8px;">
+            <i class="fas fa-check-circle" style="color:#1a5fb4;"></i> Includes VAT · vacant, free of debt and lien
+          </div>
+        </div>
+      </div>
+
+      <!-- Details Grid -->
+      <div class="details-grid">
+        <div class="detail-item">
+          <span class="label"><i class="fas fa-calendar-alt"></i> Valuation date</span>
+          <span class="value">09.08.2026 <span class="edit-badge"><i class="fas fa-pen"></i></span></span>
+        </div>
+        <div class="detail-item">
+          <span class="label"><i class="fas fa-user"></i> Requestor</span>
+          <span class="value">David Cohen <span class="edit-badge"><i class="fas fa-pen"></i></span></span>
+        </div>
+        <div class="detail-item">
+          <span class="label"><i class="fas fa-hashtag"></i> Reference</span>
+          <span class="value">1000_Jerusalem</span>
+        </div>
+        <div class="detail-item">
+          <span class="label"><i class="fas fa-home"></i> Property</span>
+          <span class="value">HaRav Kook 12, Jerusalem</span>
+        </div>
+        <div class="detail-item" style="grid-column: 1 / -1;">
+          <span class="label"><i class="fas fa-arrows-left-right"></i> Calculation basis</span>
+          <span class="value">Equivalent area: 91.87 sq.m × ₪30,769 = ₪2,827,000 (rounded)</span>
+        </div>
+      </div>
+
+      <!-- Appraiser's Declaration -->
+      <div class="declaration">
+        <div class="header"><i class="fas fa-gavel"></i> Appraiser's Declaration</div>
+        <div class="text">
+          We hereby declare that we have no personal interest in the valuation subject property, in its rights holders
+          or in the valuation requestor. The report was prepared according to the Real Estate Appraisers Regulations
+          (Professional Ethics), 1966 and according to the professional standards of the Appraisal Standards Committee.
+        </div>
+        <div class="signature-line">
+          <div class="sig">
+            <span style="font-weight:600; color:#0b2b4a;">________________________</span><br>
+            Appraiser's signature
+          </div>
+          <div class="sig" style="text-align:right;">
+            <span style="font-weight:600; color:#0b2b4a;">________________________</span><br>
+            Date of signature
+          </div>
+        </div>
+      </div>
+
+      <!-- Export Actions -->
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:4px;">
+          <span style="font-size:14px; font-weight:600; color:#0f3452;"><i class="fas fa-file-export"></i> Export report</span>
+          <div class="final-check">
+            <i class="fas fa-check-circle"></i> All fields verified · ready for export
+          </div>
+        </div>
+        <div class="export-actions">
+          <button class="btn btn-primary"><i class="fas fa-file-pdf"></i> Export PDF</button>
+          <button class="btn btn-outline"><i class="fas fa-file-word"></i> Export Word</button>
+          <button class="btn btn-outline"><i class="fas fa-print"></i> Print</button>
+          <button class="btn btn-success" style="margin-left:auto;"><i class="fas fa-lock"></i> Sign & Finalize</button>
+        </div>
+        <div class="inline-hint"><i class="fas fa-info-circle"></i> Finalizing locks the report and generates a timestamped audit trail</div>
+      </div>
+    </div>
+
+    <!-- Action Bar -->
+    <div class="action-bar">
+      <div class="auto-save">
+        <i class="fas fa-circle-check"></i> all changes saved · ready for finalization
+        <span style="margin-left:12px; display:inline-flex; align-items:center; gap:4px;">
+          <span class="pulse-dot"></span> <span style="font-weight:400;">live</span>
+        </span>
+      </div>
+      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <button class="btn btn-outline"><i class="fas fa-undo-alt"></i> Back</button>
+        <a href="./landing.html"><button class="btn btn-primary" id="continueBtn"><i class="fas fa-home"></i> Dashboard</button></a>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const continueBtn = document.getElementById('continueBtnnn');
+    const signBtn = document.querySelector('.btn-success');
+    const exportBtns = document.querySelectorAll('.export-actions .btn');
+
+    // Sign & Finalize
+    signBtn?.addEventListener('click', function() {
+      if (confirm('Finalize this valuation report? This action will lock the document and record a timestamp.')) {
+        this.innerHTML = '<i class="fas fa-check-circle"></i> Finalized ✓';
+        this.style.background = '#25a56a';
+        this.disabled = true;
+        alert('✅ Report finalized and locked. Audit trail recorded.');
+      }
+    });
+
+    // Export PDF (simulate)
+    document.querySelector('.export-actions .btn-primary')?.addEventListener('click', function() {
+      alert('📄 Generating PDF report... (simulated)');
+    });
+
+    // Export Word
+    document.querySelectorAll('.export-actions .btn-outline')[0]?.addEventListener('click', function() {
+      alert('📝 Generating Word document... (simulated)');
+    });
+
+    // Print
+    document.querySelectorAll('.export-actions .btn-outline')[1]?.addEventListener('click', function() {
+      alert('🖨️ Opening print dialog... (simulated)');
+    });
+
+    // Continue to dashboard
+    continueBtn.addEventListener('click', function() {
+      alert('🏠 Returning to SHAMAY.AI dashboard. All phases complete!');
+    });
+
+    // Edit badges (simulate inline edit)
+    document.querySelectorAll('.edit-badge').forEach(badge => {
+      badge.addEventListener('click', function() {
+        const parent = this.closest('.detail-item');
+        const valueSpan = parent.querySelector('.value');
+        const currentText = valueSpan.textContent.replace(' ✎', '').trim();
+        const newVal = prompt('Edit value:', currentText);
+        if (newVal !== null && newVal.trim().length > 0) {
+          valueSpan.innerHTML = newVal.trim() + ' <span class="edit-badge"><i class="fas fa-pen"></i></span>';
+        }
+      });
+    });
+
+    console.log('SHAMAY.AI Phase 5 – Final Valuation & Export ready');
+  })();
+</script>
+</body>
+</html>
